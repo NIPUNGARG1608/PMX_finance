@@ -24,3 +24,4 @@ function impact(){
  closePop();if(!delta)return info('Hold steady',text+'. No material exposure.');
  ask('Apply simulated return?',text,()=>{g.parts[j]+=delta;record(text);go('Portfolio')})
 }
+

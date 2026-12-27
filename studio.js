@@ -1,4 +1,4 @@
-let ticking=false,tracker=[],intervalId=null,quotesSeed=FEEDJSON,watching=false,feedMessage='Dated quotes • refresh off',chartIndex=10,screenRange=30;
+let ticking=false,tracker=[],intervalId=null,quotesSeed=[[1228.80,-0.50,"2026-12-24T15:38:07+05:30","RELIANCE:NSE","Google Finance"]],watching=false,feedMessage='Dated quotes • refresh off',chartIndex=10,screenRange=30;
 const basePrices=assets.map(a=>a[2]),tracks=assets.map(a=>[a[2]]);
 function markToMarket(){return state?.goal?sum(state.goal.parts)+linkedValue():0}
 function linkedValue(){return Object.keys(state?.goal?.links||{}).reduce((v,i)=>v+(state.goal.links[i]?Math.min(state.goal.links[i],state.hold?.[i]||0)*Math.round(assets[i][2]*100)/100:0),0)}
@@ -42,6 +42,7 @@ function monitor(){
  if(!state?.goal)return '';
  return '<section class=scope><div class=row><div><small>SAVED GOAL • '+esc(state.goal.name)+'</small><h2 id=covered></h2></div><button onclick="go(\'Portfolio\')">Manage portfolio →</button></div><div class=meter><i id=progress></i></div><div id=alertGoal class=note></div>'+(page==='Goals'?'<p class=note>Planner below is a separate what-if comparison. It will not change this saved target.</p>':'')+'</section>'}
 function updateQuotes(){
+ document.querySelectorAll('[data-index]').forEach(el=>el.textContent=assets[+el.dataset.index][2].toLocaleString('en-IN'));
  if($('mv')){$('mv').textContent=money(holdValue());$('upnl').textContent=money(pnl())}
  if($('covered')&&state?.goal){let v=markToMarket(),t=state.goal.t;$('covered').textContent=money(v)+' / '+money(t);$('progress').style.width=Math.min(100,100*v/t)+'%';$('alertGoal').textContent='Includes '+money(linkedValue())+' in linked holdings, counted once. '+(v>=t?'Target covered on paper. Review settlement and secure funds before purchase.':'Gap '+money(t-v)+' • '+money(Math.ceil((t-v)/state.goal.n))+'/month at zero growth over the full term.') }
  document.querySelectorAll('[data-price]').forEach(el=>el.textContent=money(assets[+el.dataset.price][2]));
@@ -55,21 +56,22 @@ function tick(){
  let old=a[2],prior=old/(1+a[3]/100);a[2]=Math.max(1,Math.round(old*(1+(Math.random()-.5)*.004)*100)/100);a[3]=100*(a[2]/prior-1);tracks[i].push(a[2]);if(tracks[i].length>90)tracks[i].shift()});
  updateQuotes();if(chartIndex>=10)leadChart()
 }
-function pulse(){
+function pulse(){$('pulse').hidden=false;
  $('pulse').innerHTML='<i class=dot></i><small id=feedNote></small><button class=alt onclick="ticking=!ticking;pulse();tick()">'+(ticking?'Pause':'Play')+' paper market</button><button class=alt onclick="feedDialog()">Market quotes ↗</button>';
  updateQuotes()
 }
 function feedDialog(){
  let local=location.origin==='http://127.0.0.1:8781';
- info('Public market snapshots','<p class=soft>Google Finance • time in India • may be delayed. Paper prices remain separate. Missing quotes are never replaced with simulations.</p><div id=feedRows></div><p id=feedText></p>'+(local?'<button onclick="pollToggle()">'+(watching?'Stop monitoring':'Refresh every 5 min')+'</button>':'<p>For refresh, launch the local server included in the ZIP.</p>'));feedRows()
+ info('Public market snapshots','<p class=soft>Source by row • time in India • may be delayed. Paper prices remain separate. Optional read-only provider requests use seven fixed symbols and require a local API configuration. Missing quotes are never replaced with simulations.</p><div id=feedRows></div><p id=feedText></p>'+(local?'<button onclick="pollToggle()">'+(watching?'Stop monitoring':'Refresh every 30s')+'</button>':'<p>For refresh, launch the local server included in the ZIP.</p>'));feedRows()
 }
-function feedRows(){if(!$('feedRows'))return;$('feedRows').innerHTML=quotesSeed.map((q,i)=>q?'<div class=lineitem><a target=_blank rel=noreferrer href="https://www.google.com/finance/quote/'+encodeURIComponent(q[3])+'">'+q[3].split(':')[0]+'</a> <b>'+q[0].toLocaleString('en-IN')+'</b> <span class=soft>'+new Date(q[2]).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})+'</span></div>':'').join('')||'No verified snapshots available.';$('feedText').textContent=feedMessage}
+function feedRows(){if(!$('feedRows'))return;$('feedRows').innerHTML=quotesSeed.map((q,i)=>q?'<div class=lineitem><a target=_blank rel=noreferrer href="https://www.google.com/finance/quote/'+encodeURIComponent(q[3])+'">'+q[3].split(':')[0]+' · '+q[4]+'</a> <b>'+q[0].toLocaleString('en-IN')+'</b> <span class=soft>'+new Date(q[2]).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})+'</span></div>':'').join('')||'No verified snapshots available.';$('feedText').textContent=feedMessage}
 async function poll(){
  if(!watching)return;feedMessage='Checking public pages…';updateQuotes();feedRows();
- try{let r=await fetch('/quotes',{signal:AbortSignal.timeout(95000)}),data=await r.json();if(!watching)return;
+ try{let r=await fetch('/quotes',{signal:AbortSignal.timeout(12000)}),data=await r.json();if(!watching)return;if(!data.length){feedMessage='No provider token • showing dated snapshot';watching=false;clearInterval(intervalId);updateQuotes();feedRows();return}
  let count=0;data.forEach((q,i)=>{if(q&&(!quotesSeed[i]||q[2]>=quotesSeed[i][2])){quotesSeed[i]=q;count++}});
  feedMessage=count?'Checked '+count+' quotes at '+new Date().toLocaleTimeString():'No updates • previous dates retained'
  }catch{feedMessage='Feed unavailable • previous dates retained'}updateQuotes();feedRows()
 }
-function pollToggle(){watching=!watching;clearInterval(intervalId);if(watching){poll();intervalId=setInterval(poll,300000)}else feedMessage='Refresh off';feedDialog();updateQuotes()}
+function pollToggle(){watching=!watching;clearInterval(intervalId);if(watching){poll();intervalId=setInterval(poll,30000)}else feedMessage='Refresh off';feedDialog();updateQuotes()}
 setInterval(tick,3000)
+

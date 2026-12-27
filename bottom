@@ -1,5 +1,0 @@
-</div></main></div>
-<div id=foot><div id=links></div><p>For a case competition only. No actual KYC, deposits, trades or withdrawals. No investment advice. Never enter personal identifiers, passwords, OTPs or bank details.</p></div>
-<dialog id=popup><div id=paper></div><button onclick="closePop()">Close</button></dialog>
-<dialog id=consent><small>DEMO • CONFIRM CHANGE</small><h2 id=action></h2><p id=detail></p><p>No external transfer, fee or real order.</p><button id=confirm>Confirm simulation</button> <button class=alt onclick="$('consent').close()">Cancel</button></dialog>
-<script>
