@@ -55,10 +55,10 @@ function benchmark(p,d){
  return {...a,extra:a.gap<1e-7?0:factor<=0?null:Math.ceil(a.gap/factor-1e-8)}
 }
 function compare(p,rs){
- let all=[],safe=p.reserve&&p.stable&&p.n>6;
+ let all=[],safe=p.reserve&&p.stable&&p.n>6&&p.save<p.price*(1+p.inf)**(p.n/12);
  for(let E=0;E<=(safe&&p.flex&&p.n>24?4:0);E++)for(let D=0;D<=(safe?20-E:0);D++){
  let d=D/20,e=E/20,stress=(.05*d+.25*e)*(p.save+p.n*p.pay);
- if(stress>p.loss+1e-6)continue;
+ if(stress>p.loss+1e-6||((d||e)&&!stress))continue;
  let results=[];
  for(let j=0;j<=rs.length-p.n;j++)results.push(simulate(p,d,e,rs.slice(j,j+p.n)));
  results.sort((a,b)=>a.v-b.v);

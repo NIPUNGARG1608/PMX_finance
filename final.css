@@ -16,3 +16,6 @@ body.planning #top{border-bottom:1px solid #e3e9e8;margin-bottom:12px}
 body.planning #top:after{content:none}
 @media(max-width:880px){#planner #inputs .grid{grid-template-columns:repeat(2,minmax(0,1fr))}#spotlight strong{font-size:16px}.caseRow strong{width:100%}#spotlight p{font-size:13px}}
 @media(max-width:600px){#spotlight,#caseResult{padding:14px;gap:10px;flex-wrap:wrap}#spotlight button{width:100%}#guide .caseRow{display:grid;grid-template-columns:repeat(3,1fr);width:100%}.caseRow strong{grid-column:1/-1}#guide .caseRow button{font-size:12px;border-radius:8px;padding:8px 5px}#guide .jump{width:100%;justify-content:space-between;gap:0}#guide .jump button{font-size:12px;padding:6px 4px}#planner #inputs .grid{gap:10px}#planner #inputs label{font-size:12px}#planner #inputs input,#planner #inputs select{font-size:15px;padding:8px}#goalHead{gap:10px}#goalHead .panel{padding:12px}#planner #goalHead .scope h2{font-size:21px}#planner #goalHead .scope .row{gap:8px}#goalHead .panel .rule{font-size:13px}#guide{margin-bottom:10px}}
+.coach,#recovery{background:#f2f8f7;border-radius:14px;padding:16px;margin:16px 0}
+.coach input{margin:10px 0;background:#fff}.coach p,#decisionStatus{font-size:13px;color:#455c69}
+#recovery p{max-width:85ch}#recovery h3{margin:0}#recovery .row{margin-bottom:12px}#recovery .three article{padding:12px}

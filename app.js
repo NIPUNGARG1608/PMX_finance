@@ -15,7 +15,7 @@ async function refresh(){
  }catch{$('feed').textContent='Refresh unavailable or data rejected. Showing last accepted dated snapshot.'}finally{$('refresh').disabled=false}
 }
 function render(){
- $('goalHead').replaceChildren();$('caseResult').replaceChildren();$('repair').replaceChildren();const valid=$('inputs').checkValidity();$('bench').innerHTML=$('routes').innerHTML=$('chart').innerHTML=$('decision').textContent=$('forecast').textContent=$('explain').textContent='';
+ $('recovery').replaceChildren();$('goalHead').replaceChildren();$('caseResult').replaceChildren();$('repair').replaceChildren();const valid=$('inputs').checkValidity();$('bench').innerHTML=$('routes').innerHTML=$('chart').innerHTML=$('decision').textContent=$('forecast').textContent=$('explain').textContent='';
  $('target').textContent='—';$('subtitle').textContent='';$('msg').textContent='Check the highlighted inputs.';if(!valid){$('inputs').reportValidity();return}
  let n=val('n');Array.from($('shock').options).forEach((o,i)=>o.disabled=month[i]>n);if($('shock').selectedOptions[0].disabled)$('shock').selectedIndex=0;
  let idx=$('shock').selectedIndex,p={n,save:val('save'),pay:val('pay'),inf:val('inf')/100,price:val('price'),loss:val('loss'),event:$('shock').value,after:month[idx],flex:!!$('flex').selectedIndex,stable:!!$('stable').selectedIndex,reserve:!$('reserve').selectedIndex,cashRate:val('cr')/100};
@@ -29,7 +29,7 @@ function render(){
  $('bench').innerHTML=a.map((z,k)=>'<article><small>'+['SAVINGS ONLY','50% SAVINGS / 50% DEBT','DEBT ONLY'][k]+'</small><strong>'+rsf(z.v)+'</strong>Gap '+rsf(z.gap)+'<hr>'+(z.extra===null?'Deadline reached. Review one-off funding.':z.extra?'Needs +'+rsf(z.extra)+'/mo from month '+(p.after+1):'Covers modelled cost')+'</article>').join('');
  let q=$('quotes').value.trim().split(/[\s,]+/).map(Number),f=q.length<=36&&q.every(x=>x>0&&x<1e10)&&q.at(-1)===p.price&&quoteForecast(q,n,p.price);
  $('forecast').textContent=f?'Mean absolute error '+rsf(f.err)+' vs flat '+rsf(f.flat)+' · '+(f.pass?'Six-month trend estimate ':'Flat fallback ')+rsf(f.price):'Supply 12–36 valid observations ending at the current price.';
- guideNote(p,a);let routes=compare({...p,event:'base',after:0},ret),best=routes.at(-1);
+ guideNote(p,a);recovery(p,a);let routes=compare({...p,event:'base',after:0},ret),best=routes.at(-1);
  $('explain').textContent='Independent baseline without simulated shocks. '+best.count+' rolling '+n+'-month windows. '+(!p.reserve||!p.stable||!p.loss||n<=6?'Cash only under current constraints. Confirm reserve, stable income and loss capacity to explore other routes.':'Only distinct screened routes shown. Historical range shows the 10th to 90th percentiles.');
  $('routes').innerHTML=routes.map(({mid,d,e,stress,low,high,hit,count},i)=>'<article><small>'+(!i?'CASH REFERENCE':i===routes.length-1?'HIGHEST LOWER-TAIL VALUE':'LOWER STRESS')+'</small><strong>'+rsf(mid.v)+'</strong>Historical median<svg viewBox="0 0 270 65"><path d="M135 0 V25 H40 V39 M135 25 V39 M135 25 H230 V39" fill="none" stroke="#0a987c"/>'+[1-d-e,d,e].map((v,j)=>'<text font-size="12" text-anchor="middle" x="'+(40+95*j)+'" y="56">'+['Cash','Debt','Equity'][j]+' '+pc(v)+'</text>').join('')+'</svg><p>'+rsf(low)+' to '+rsf(high)+'</p>Covered in '+hit+' / '+count+' windows<br>Stress screen '+rsf(stress)+'<p><button data-i="'+i+'">Review split</button></p></article>').join('');
  $('decision').textContent=best.low<t?'Even the strongest lower-tail result misses by '+rsf(t-best.low)+'. Keep the budget limit. Review a cheaper variant or confirmed top-up.':'At least one route covered the target at its historical 10th percentile. Verify current costs and cash availability.';
@@ -41,8 +41,8 @@ function render(){
 }
 $('yes').onclick=()=>{saved=pending;$('log').textContent='Saved simulation • '+saved;$('modal').close()};
 $('no').onclick=()=>$('modal').close();
-$('inputs').onsubmit=e=>e.preventDefault();$('inputs').onchange=$('shock').onchange=$('quotes').oninput=render;
+$('inputs').onsubmit=e=>e.preventDefault();$('inputs').onchange=$('shock').onchange=$('quotes').oninput=render;$('concern').oninput=()=>{$('suggestion').textContent='Use fictional details only.'};
 $('refresh').onclick=refresh;
-$('reset').onclick=()=>{$('inputs').reset();$('quotes').value='';$('shock').selectedIndex=0;render()};
+$('reset').onclick=()=>{$('inputs').reset();$('concern').value='';$('suggestion').textContent='Use fictional details only.';$('quotes').value='';$('shock').selectedIndex=0;render()};
 $('custom').onclick=()=>{$('reset').click();$('name1').value='My scooter';$('price').value=80000;$('save').value=60000;$('pay').value=1200;$('stable').selectedIndex=1;$('loss').value=3000;render()};
 render();refresh();setInterval(refresh,3600000);

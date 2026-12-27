@@ -53,7 +53,7 @@ function start(){if(!$('terms').checked){$('err').textContent='Accept the demo t
  sTemp={...blank(),who:$('who').value,alerts:$('alerts').checked,local:$('persist').checked};go('Verify')}
 function finish(){wipe();state=sTemp;remember=state.local;state.created=new Date().toLocaleString('en-IN');active=true;record('Demo profile created • terms v1 • sample identity verified • Demo Bank linked');finishReview()}
 function resume(){state=state||get();if(!state||state.version!==3)return erase();remember=state.local;active=true;restoreDraft();if(draftPlan)finishReview();else go('Overview')}
-function leave(){active=false;$('reset').click();$('log').textContent='';saved='';pending='';go('Welcome')}
+function leave(){active=false;$('concern').value='';$('suggestion').textContent='Use fictional details only.';$('reset').click();$('log').textContent='';saved='';pending='';go('Welcome')}
 function prefs(){state.alerts=$('alerts').checked;state.local=$('persist').checked;if(!state.local)wipe();else remember=true;record('Permissions updated');go('Overview')}
 function record(txt){state.history.unshift({id:state.history.length+1,txt,date:new Date().toLocaleString('en-IN')});store()}
 function historyView(n){return '<section><h2>Activity</h2>'+state.history.slice(0,n).map(h=>'<div class=row><div><small>SIM-'+Number(h.id)+' · '+esc(h.date)+'</small><br>'+esc(h.txt)+'</div><span class=tag>Simulated</span></div><hr>').join('')+'</section>'}

@@ -21,7 +21,7 @@ s=s.replace("function leave(){","function leave(){watching=ticking=false;clearIn
 s=s.replace("let local=location.origin", "let local=location.origin").replace("Paper prices remain separate.","Paper prices remain separate. Optional read-only provider requests use seven fixed symbols and require a local API configuration.")
 s=s.replace("let q=val('qty')","let q=val('qty')").replace("Only scheme codes are requested.","Only scheme codes are requested.")
 s=s.replace("go('Stocks')\n</script>", "go('Stocks')\n</script>")
-s=s.replace("go('Stocks')\n</script>",Path('journey.js').read_text()+"\ngo('Stocks')\n</script>")
+s=s.replace("go('Stocks')\n</script>",Path('decisions.js').read_text()+'\n'+Path('journey.js').read_text()+"\ngo('Stocks')\n</script>")
 s=s.replace('id=planner hidden>', 'id=planner hidden>').replace('<div id=goalHead></div>', '<div id=goalHead></div><div id=caseResult></div>')
 s=s.replace("choice={name:", "choice={form:Array.from($('inputs').elements,x=>x.value),name:")
 s=s.replace("if(k==='Goals'&&!active)html=", "if(k==='Stocks')html='<div id=spotlight><div><strong>Can Aarav buy his bike in 24 months?</strong><p>₹40,000 saved · ₹3,000 per month · See how rising prices change the plan.</p></div>'+btn('Try Goals →','Goals')+'</div>'+html; if(k==='Goals'&&!active)html=")

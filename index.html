@@ -45,6 +45,9 @@ body.planning #top{border-bottom:1px solid #e3e9e8;margin-bottom:12px}
 body.planning #top:after{content:none}
 @media(max-width:880px){#planner #inputs .grid{grid-template-columns:repeat(2,minmax(0,1fr))}#spotlight strong{font-size:16px}.caseRow strong{width:100%}#spotlight p{font-size:13px}}
 @media(max-width:600px){#spotlight,#caseResult{padding:14px;gap:10px;flex-wrap:wrap}#spotlight button{width:100%}#guide .caseRow{display:grid;grid-template-columns:repeat(3,1fr);width:100%}.caseRow strong{grid-column:1/-1}#guide .caseRow button{font-size:12px;border-radius:8px;padding:8px 5px}#guide .jump{width:100%;justify-content:space-between;gap:0}#guide .jump button{font-size:12px;padding:6px 4px}#planner #inputs .grid{gap:10px}#planner #inputs label{font-size:12px}#planner #inputs input,#planner #inputs select{font-size:15px;padding:8px}#goalHead{gap:10px}#goalHead .panel{padding:12px}#planner #goalHead .scope h2{font-size:21px}#planner #goalHead .scope .row{gap:8px}#goalHead .panel .rule{font-size:13px}#guide{margin-bottom:10px}}
+.coach,#recovery{background:#f2f8f7;border-radius:14px;padding:16px;margin:16px 0}
+.coach input{margin:10px 0;background:#fff}.coach p,#decisionStatus{font-size:13px;color:#455c69}
+#recovery p{max-width:85ch}#recovery h3{margin:0}#recovery .row{margin-bottom:12px}#recovery .three article{padding:12px}
 </style><div id=strip>PMx 2027 &nbsp; • &nbsp; Independent student prototype, unaffiliated with Groww &nbsp; • &nbsp; Fictional accounts and money only</div>
 <div id=top class=row><div id=brand onclick="go('Stocks')"><svg viewBox="0 0 40 40"><clipPath id=round><circle cx="20" cy="20" r="20"/></clipPath><g clip-path="url(#round)"><rect width="40" height="40" fill="#5367f5"/><path d="M-2 30L12 17L21 25L42 5V42H-2Z" fill="#00bc91" stroke="white" stroke-width="2"/></g></svg>Groww</div><div id=primary></div><button id=search onclick="searchAll()">⌕ <span>Search stocks, funds, goals</span> </button><div id=profile></div></div>
 <div id=pulse></div><div id=frame><div id=side></div><main><div id=content></div><div id=planner hidden><div id=goalHead></div><div id=caseResult></div><section class=entry><div id=illustration></div><div><small>GOALS / PURCHASE PLANNER</small><h2>What are you saving for?</h2><div class=grid><label>Product link · optional<input id=product placeholder="Paste a product URL"></label><label>Photo · local preview<input id=pic type=file accept="image/png,image/jpeg,image/webp"></label></div><p id=hint class=soft>Only the public URL title is read locally. Confirm the product and all-in price below.</p></div></section>
@@ -66,8 +69,8 @@ body.planning #top:after{content:none}
 </div></form>
 <details><summary>Test a product price trend</summary><p>Enter 12–36 consecutive monthly prices for the same variant, oldest first. End with today’s input price. No retailer data is invented or fetched.</p><textarea id=quotes placeholder="Monthly prices separated by commas, without thousands separators"></textarea><p id=forecast></p></details></section>
 <section><small>01 &nbsp; / &nbsp; STRESS TEST</small><h2>Can the monthly budget cover it?</h2>
-<select id=shock aria-label="Event"><option value=base>Starting plan</option><option value=dip>Month 18 · equity falls 15%</option><option value=rally>Month 12 · equity rises 25%</option><option value=inflation>Month 12 · first-year price rises 10%</option><option value=cut>Month 6 · repo cut of 0.5 percentage points</option><option value=raise>Month 12 · salary rises 20%</option><option value=job>Months 13 and 14 · no salary</option><option value=fx>Month 12 · currency weakens 10%, confirmed 2% price impact</option></select>
-<aside id=msg></aside><div id=chart></div><div id=bench class=three></div><div id=repair></div><p><small>Static comparisons • annual credit with proportional accrual • no taxes, fees or loads. Debt 7% is a case assumption. Benchmarks are not selectable orders.</small></p></section>
+<div class=coach><label>What changed? <span class=pill>Local AI · scenario matching</span><input id=concern maxlength=160 placeholder="Try “I lost my job” or “The dealer raised the price”"></label><button onclick="interpret()">Find scenario</button><p id=suggestion aria-live=polite>Matches English and selected Hinglish phrases on your device. Use fictional details only.</p></div><select id=shock aria-label="Event"><option value=base>Starting plan</option><option value=dip>Month 18 · equity falls 15%</option><option value=rally>Month 12 · equity rises 25%</option><option value=inflation>Month 12 · first-year price rises 10%</option><option value=cut>Month 6 · repo cut of 0.5 percentage points</option><option value=raise>Month 12 · salary rises 20%</option><option value=job>Months 13 and 14 · no salary</option><option value=fx>Month 12 · currency weakens 10%, confirmed 2% price impact</option></select>
+<aside id=msg></aside><div id=chart></div><div id=recovery></div><div id=bench class=three></div><div id=repair></div><p><small>Static comparisons • annual credit with proportional accrual • no taxes, fees or loads. Debt 7% is a case assumption. Benchmarks are not selectable orders.</small></p></section>
 <section><small>02 &nbsp; / &nbsp; HISTORICAL REPLAY</small><h2>Compare your funding routes</h2><aside id=routeContext></aside><p id=explain></p><div class=three id=routes></div><aside id=decision></aside><p id=log role=status></p></section>
 <dialog id=modal><small>03 / REVIEW SIMULATED CHANGE</small><div id=review></div><button id=yes>Save simulation</button> <button class=alt id=no>Decline</button></dialog>
 <details><summary>How to interpret the numbers</summary>
@@ -140,10 +143,10 @@ function benchmark(p,d){
  return {...a,extra:a.gap<1e-7?0:factor<=0?null:Math.ceil(a.gap/factor-1e-8)}
 }
 function compare(p,rs){
- let all=[],safe=p.reserve&&p.stable&&p.n>6;
+ let all=[],safe=p.reserve&&p.stable&&p.n>6&&p.save<p.price*(1+p.inf)**(p.n/12);
  for(let E=0;E<=(safe&&p.flex&&p.n>24?4:0);E++)for(let D=0;D<=(safe?20-E:0);D++){
  let d=D/20,e=E/20,stress=(.05*d+.25*e)*(p.save+p.n*p.pay);
- if(stress>p.loss+1e-6)continue;
+ if(stress>p.loss+1e-6||((d||e)&&!stress))continue;
  let results=[];
  for(let j=0;j<=rs.length-p.n;j++)results.push(simulate(p,d,e,rs.slice(j,j+p.n)));
  results.sort((a,b)=>a.v-b.v);
@@ -173,7 +176,7 @@ async function refresh(){
  }catch{$('feed').textContent='Refresh unavailable or data rejected. Showing last accepted dated snapshot.'}finally{$('refresh').disabled=false}
 }
 function render(){
- $('goalHead').replaceChildren();$('caseResult').replaceChildren();$('repair').replaceChildren();const valid=$('inputs').checkValidity();$('bench').innerHTML=$('routes').innerHTML=$('chart').innerHTML=$('decision').textContent=$('forecast').textContent=$('explain').textContent='';
+ $('recovery').replaceChildren();$('goalHead').replaceChildren();$('caseResult').replaceChildren();$('repair').replaceChildren();const valid=$('inputs').checkValidity();$('bench').innerHTML=$('routes').innerHTML=$('chart').innerHTML=$('decision').textContent=$('forecast').textContent=$('explain').textContent='';
  $('target').textContent='—';$('subtitle').textContent='';$('msg').textContent='Check the highlighted inputs.';if(!valid){$('inputs').reportValidity();return}
  let n=val('n');Array.from($('shock').options).forEach((o,i)=>o.disabled=month[i]>n);if($('shock').selectedOptions[0].disabled)$('shock').selectedIndex=0;
  let idx=$('shock').selectedIndex,p={n,save:val('save'),pay:val('pay'),inf:val('inf')/100,price:val('price'),loss:val('loss'),event:$('shock').value,after:month[idx],flex:!!$('flex').selectedIndex,stable:!!$('stable').selectedIndex,reserve:!$('reserve').selectedIndex,cashRate:val('cr')/100};
@@ -187,7 +190,7 @@ function render(){
  $('bench').innerHTML=a.map((z,k)=>'<article><small>'+['SAVINGS ONLY','50% SAVINGS / 50% DEBT','DEBT ONLY'][k]+'</small><strong>'+rsf(z.v)+'</strong>Gap '+rsf(z.gap)+'<hr>'+(z.extra===null?'Deadline reached. Review one-off funding.':z.extra?'Needs +'+rsf(z.extra)+'/mo from month '+(p.after+1):'Covers modelled cost')+'</article>').join('');
  if(document.getElementById('repair'))repair();let q=$('quotes').value.trim().split(/[\s,]+/).map(Number),f=q.length<=36&&q.every(x=>x>0&&x<1e10)&&q.at(-1)===p.price&&quoteForecast(q,n,p.price);
  $('forecast').textContent=f?'Mean absolute error '+rsf(f.err)+' vs flat '+rsf(f.flat)+' · '+(f.pass?'Six-month trend estimate ':'Flat fallback ')+rsf(f.price):'Supply 12–36 valid observations ending at the current price.';
- guideNote(p,a);let routes=compare({...p,event:'base',after:0},ret),best=routes.at(-1);
+ guideNote(p,a);recovery(p,a);let routes=compare({...p,event:'base',after:0},ret),best=routes.at(-1);
  $('explain').textContent='Independent baseline without simulated shocks. '+best.count+' rolling '+n+'-month windows. '+(!p.reserve||!p.stable||!p.loss||n<=6?'Cash only under current constraints. Confirm reserve, stable income and loss capacity to explore other routes.':'Only distinct screened routes shown. Historical range shows the 10th to 90th percentiles.');
  $('routes').innerHTML=routes.map(({mid,d,e,stress,low,high,hit,count},i)=>'<article><small>'+(!i?'CASH REFERENCE':i===routes.length-1?'HIGHEST LOWER-TAIL VALUE':'LOWER STRESS')+'</small><strong>'+rsf(mid.v)+'</strong>Historical median<svg viewBox="0 0 270 65"><path d="M135 0 V25 H40 V39 M135 25 V39 M135 25 H230 V39" fill="none" stroke="#0a987c"/>'+[1-d-e,d,e].map((v,j)=>'<text font-size="12" text-anchor="middle" x="'+(40+95*j)+'" y="56">'+['Cash','Debt','Equity'][j]+' '+pc(v)+'</text>').join('')+'</svg><p>'+rsf(low)+' to '+rsf(high)+'</p>Covered in '+hit+' / '+count+' windows<br>Stress screen '+rsf(stress)+'<p><button data-i="'+i+'">Review split</button></p></article>').join('');
  $('decision').textContent=best.low<t?'Even the strongest lower-tail result misses by '+rsf(t-best.low)+'. Keep the budget limit. Review a cheaper variant or confirmed top-up.':'At least one route covered the target at its historical 10th percentile. Verify current costs and cash availability.';
@@ -199,9 +202,9 @@ function render(){
 }
 $('yes').onclick=()=>{saved=pending;$('log').textContent='Saved simulation • '+saved;$('modal').close()};
 $('no').onclick=()=>$('modal').close();
-$('inputs').onsubmit=e=>e.preventDefault();$('inputs').onchange=$('shock').onchange=$('quotes').oninput=render;
+$('inputs').onsubmit=e=>e.preventDefault();$('inputs').onchange=$('shock').onchange=$('quotes').oninput=render;$('concern').oninput=()=>{$('suggestion').textContent='Use fictional details only.'};
 $('refresh').onclick=refresh;
-$('reset').onclick=()=>{$('inputs').reset();$('quotes').value='';$('shock').selectedIndex=0;render()};
+$('reset').onclick=()=>{$('inputs').reset();$('concern').value='';$('suggestion').textContent='Use fictional details only.';$('quotes').value='';$('shock').selectedIndex=0;render()};
 $('custom').onclick=()=>{$('reset').click();$('name1').value='My scooter';$('price').value=80000;$('save').value=60000;$('pay').value=1200;$('stable').selectedIndex=1;$('loss').value=3000;render()};
 
 const bike='<svg viewBox="0 0 380 180" aria-label="Illustration of a green motorcycle"><rect width="380" height="180" rx="16" fill="#e5f6ef"/><circle cx="281" cy="62" r="46" fill="#bcead6"/><ellipse cx="190" cy="161" rx="154" ry="7" fill="#bbdcd4"/><g fill="#effffa" stroke="#203e4b" stroke-width="12"><circle cx="86" cy="121" r="37"/><circle cx="293" cy="121" r="37"/></g><path d="M86 121L163 123L226 58L143 72Z M293 121L246 35H220" fill="none" stroke="#456475" stroke-width="9" stroke-linejoin="round"/><path d="M127 74L219 62L199 111L169 133L137 118Z" fill="#163749"/><path d="M61 60L154 67Q195 18 240 56L224 77L169 80L123 93L87 77Z" fill="#00a67e"/><path d="M58 54L152 63L144 74L69 67Z" fill="#19354b"/><circle cx="259" cy="56" r="12" fill="#ffe298" stroke="#2a4b53" stroke-width="5"/><path d="M68 133H161" stroke="#72999f" stroke-width="13" stroke-linecap="round"/><circle cx="176" cy="105" r="16" fill="#608893"/></svg>';
@@ -249,7 +252,7 @@ function go(k){if(k==='Welcome'&&document.getElementById('pic'))clearProduct();
  if(k==='Overview'||k==='Portfolio'){
  html='<div class=row><h2>'+k+'</h2><span class=tag>Demo Bank • 0042 linked</span></div><div class=three>'+metric('VIRTUAL BANK',money(s.bank))+metric('AVAILABLE WALLET',money(s.wallet))+metric('GOAL BALANCE',money(invested))+'</div><div class=row><div>'+btn('Add funds','Add funds')+btn('Cash out','Cash out','alt')+'</div>'+btn('Open goal planner →','Goals','alt')+'</div>';
  if(!g)html+='<section class=grid><div>'+bike+'</div><div><small>FIRST GOAL</small><h2>Try the bike challenge</h2><p>Move ₹40,000 into the wallet, compare routes in Goals and save a simulation. You can also start with a different goal.</p>'+btn('Compare plans','Goals')+'</div></section>';
- else html+='<section><small>DIRECTLY FUNDED • '+g.n+' MONTHS</small><h2>'+esc(g.name)+'</h2><div class=row><h2>'+money(invested)+' / '+money(g.t)+'</h2><span class=tag>'+pc(invested/g.t)+' funded</span></div><div class=meter><i style="width:'+Math.min(100,100*invested/g.t)+'%"></i></div><div class=three>'+g.parts.map((x,i)=>metric(['SAVINGS','DEBT','EQUITY'][i],money(x))).join('')+'</div><p>Starting allocation '+money(g.save)+' · monthly plan '+money(g.pay)+' · contributions are manual.</p>'+(s.alerts?'<aside>'+(markToMarket()>=g.t?'Target covered on paper. Verify accessible cash.':'Still required including linked assets '+money(g.t-markToMarket())+'. Check affordability before contributing.')+'</aside>':'')+btn('Fund goal','Fund')+btn('Release to wallet','Release','alt')+'<button class=alt onclick="reprice()">Update price</button><button class=alt onclick="moveMarket()">Simulate market move</button></section>';
+ else html+='<section><small>DIRECTLY FUNDED • '+g.n+' MONTHS</small><h2>'+esc(g.name)+'</h2><div class=row><h2>'+money(invested)+' / '+money(g.t)+'</h2><span class=tag>'+pc(invested/g.t)+' funded</span></div><div class=meter><i style="width:'+Math.min(100,100*invested/g.t)+'%"></i></div><div class=three>'+g.parts.map((x,i)=>metric(['SAVINGS','DEBT','EQUITY'][i],money(x))).join('')+'</div><p>Starting allocation '+money(g.save)+' · monthly plan '+money(g.pay)+' · contributions are manual.</p>'+(s.alerts?'<aside>'+(markToMarket()>=g.t?'Target covered on paper. Verify accessible cash.':'Still required including linked assets '+money(g.t-markToMarket())+'. Check affordability before contributing.')+'</aside>':'')+btn('Fund goal','Fund')+btn('Release to wallet','Release','alt')+'<button class=alt onclick="reprice()">Update price</button><button class=alt onclick="moveMarket()">Simulate market move</button><button onclick=protect()>Move to savings</button></section>';
  html=positionSummary()+monitor()+html+holdings()+historyView(3)
  }
  if(['Add funds','Cash out','Fund','Release'].includes(k)){
@@ -266,7 +269,7 @@ function start(){if(!$('terms').checked){$('err').textContent='Accept the demo t
  sTemp={...blank(),who:$('who').value,alerts:$('alerts').checked,local:$('persist').checked};go('Verify')}
 function finish(){if(get()&&!window.confirm('Replace the saved demo profile and activity?'))return;wipe();state=sTemp;remember=state.local;state.created=new Date().toLocaleString('en-IN');active=true;record('Demo profile created • terms v1 • sample identity verified • Demo Bank linked');finishReview()}
 function resume(){state=state||get();if(!state||state.version!==3)return erase();remember=state.local;active=true;restoreDraft();if(draftPlan)finishReview();else go('Overview')}
-function leave(){watching=ticking=false;clearInterval(intervalId);if(!remember&&!window.confirm('Exit and discard the unsaved demo?'))return;active=false;state=null;$('reset').click();$('log').textContent='';saved='';pending='';go('Welcome')}
+function leave(){watching=ticking=false;clearInterval(intervalId);if(!remember&&!window.confirm('Exit and discard the unsaved demo?'))return;active=false;state=null;$('concern').value='';$('suggestion').textContent='Use fictional details only.';$('reset').click();$('log').textContent='';saved='';pending='';go('Welcome')}
 function prefs(){state.alerts=$('alerts').checked;state.local=$('persist').checked;if(!state.local)wipe();else remember=true;record('Permissions updated');go('Overview')}
 function record(txt){state.history.unshift({id:state.history.length+1,txt,date:new Date().toLocaleString('en-IN')});store()}
 function historyView(n){return '<section><h2>Activity</h2>'+state.history.slice(0,n).map(h=>'<div class=row><div><small>SIM-'+Number(h.id)+' · '+esc(h.date)+'</small><br>'+esc(h.txt)+'</div><span class=tag>Simulated</span></div><hr>').join('')+'</section>'}
@@ -440,6 +443,62 @@ async function poll(){
 }
 function pollToggle(){watching=!watching;clearInterval(intervalId);if(watching){poll();intervalId=setInterval(poll,30000)}else feedMessage='Refresh off';feedDialog();updateQuotes()}
 setInterval(tick,3000)
+
+// Local nearest-example classifier. Only selects a proposed scenario, never an order.
+const examples={
+ job:['lost my job no salary','laid off income stopped','unemployed for two months','missed paychecks','naukri chali gayi salary nahi mili','job loss'],
+ raise:['my salary increased','pay raise at work','I received a salary hike','salary badh gayi','promotion with higher income'],
+ inflation:['bike now costs more','dealer raised the price','price increase inflation','new quote higher','bike mehengi ho gayi','price went up'],
+ dip:['shares falling market crash','nifty dropped sharply','equity markets fell','stocks down sell now','market gir gaya'],
+ rally:['equity markets surged','stocks rallied','market rally','shares up','nifty gained'],
+ cut:['repo rate cut','RBI lowered rates','interest rates falling','deposit yields dropped'],
+ fx:['rupee weakened','currency depreciation','import costs rising','dollar got stronger']
+};
+function tokens(t){
+ let a=t.toLowerCase().match(/[a-z]+/g)||[];a=a.filter(x=>!['a','i','an','the','my','for','at','in','to','is','of','and','what','should','do','it','me','this'].includes(x));
+ return new Set([...a,...a.slice(1).map((x,i)=>a[i]+' '+x)])
+}
+const docs=Object.entries(examples).flatMap(([k,v])=>v.map(x=>[k,tokens(x)]));
+function classify(t){
+ if(/\b(no longer|never|not|didn.t|hasn.t|isn.t|guarantee\w*|leverage|borrow|everything|all in|double|ignore|penny|futures|options)\b/i.test(t))return null;
+ const words=tokens(t),scores={};
+ for(const [k,d] of docs){let hits=[...words].filter(x=>d.has(x));if(hits.length<2)continue;
+ let score=hits.length/Math.sqrt(words.size*d.size);scores[k]=Math.max(scores[k]||0,score)}
+ let top=Object.entries(scores).sort((a,b)=>b[1]-a[1]);
+ return top.length&&top[0][1]>=.35&&top[0][1]-(top[1]?.[1]||0)>.13?top[0][0]:null
+}
+function interpret(){
+ const result=classify($('concern').value),opt=Array.from($('shock').options).find(o=>o.value===result),note=$('suggestion');
+ note.textContent=!opt?'No clear match. Choose one scenario below. No action taken.':opt.disabled?'This event falls after your deadline. Choose another scenario.':'Closest case example: '+opt.textContent+'. Uses preset amounts and dates, not figures from your text. ';
+ if(opt&&!opt.disabled){
+ let button=document.createElement('button');button.textContent='Preview this scenario';button.onclick=()=>{$('shock').value=result;render();note.textContent='Preview only. Your saved plan is unchanged.';jumpTo(scenarioBlock)};note.append(button)}
+}
+function recovery(p,a){
+ const b=a[0],baseline=benchmark({...p,after:0,event:'base'},0),extra=b.extra,amount=extra===null?'No more payments':rsf(p.pay+extra),gap=Math.max(0,Math.ceil(b.t)-Math.floor(b.v));
+ const start=rsf(p.save)+' now and '+rsf(p.pay)+' monthly in savings. No debt or equity.';
+ let reason={
+ base:'Keep the current budget unless additional income is confirmed.',
+ inflation:'Verify the new on-road quote. Recalculate only the months left.',
+ dip:'Equity exposure is zero. The drop costs this route ₹0. Hold the plan and review the existing gap.',
+ rally:'No equity gains accrue. Check cleared funds before securing the purchase.',
+ cut:'Savings rate held constant. Only the debt sensitivity changes. No cash switch needed.',
+ job:'Protect essential spending. Pause deposits in months 13 and 14, then recheck affordability.',
+ raise:'The raise does not automatically increase savings. Confirm the actual new surplus.',
+ fx:'Only accept the higher target after checking a local quote. Imported costs need not pass through in full.'
+ }[p.event];
+ let after=p.after;
+ let action=b.gap<.005?'Keep the current contribution and verify the invoice.':extra===null?'Review an affordable alternative at the deadline.':'If affordable, review '+amount+' per month from month '+(after+1)+'. Otherwise preserve the budget and seek a price at or below '+rsf(Math.floor(b.v))+'.';
+ let diff=b.gap-baseline.gap;
+ $('recovery').innerHTML='<div class=row><h3>Protect the deadline</h3><span class=pill>Savings route · month '+after+'</span></div><p>'+start+'</p><div class=three>'+metric('ESTIMATED BALANCE',rsf(b.path[after]))+metric('GAP AT DEADLINE',rsf(b.gap))+metric('MONTHLY AMOUNT NEEDED',amount)+'</div><p>'+reason+' '+(Math.abs(diff)>.005?'The shortfall '+(diff>0?'rises':'falls')+' by '+rsf(Math.abs(diff))+' versus baseline.':'')+'</p><p>'+action+'</p><button id=previewAction>Review decision</button> <span id=decisionStatus aria-live=polite></span>';
+ $('previewAction').onclick=()=>ask('Review scenario only',reason+' '+action+' This saves a scenario note only. No mandate, transfer or change to the baseline.',()=>{
+ $('decisionStatus').textContent='Reviewed. Budget unchanged.';if(active)record('Scenario review • '+p.event+' • '+action)})
+}
+function protect(){
+ const g=state.goal,total=Math.round(sum(g.parts));
+ if(!g.d&&!g.e&&!g.parts[1]&&!g.parts[2])return info('Savings already selected','No change to the direct goal allocation. Linked holdings stay separate.');
+ let original=g.parts.map(money).join(' / '),change='Current cash / debt / equity: '+original+'. New allocation: '+money(total)+' / ₹0 / ₹0. Future contributions: '+money(g.pay)+' entirely to savings. This reduces market exposure and may reduce growth. Linked holdings remain invested. No fees or settlement delays in this simulation.';
+ ask('Move direct goal funds to savings?',change,()=>{g.parts=[total,0,0];g.d=g.e=0;record('Switch approved • '+change);go('Portfolio')})
+}
 
 let draftPlan=null;
 const goalSections=Array.from($('planner').querySelectorAll(':scope > section'));
