@@ -1,0 +1,82 @@
+const bike='<svg viewBox="0 0 380 180" aria-label="Illustration of a green motorcycle"><rect width="380" height="180" rx="16" fill="#e5f6ef"/><circle cx="281" cy="62" r="46" fill="#bcead6"/><ellipse cx="190" cy="161" rx="154" ry="7" fill="#bbdcd4"/><g fill="#effffa" stroke="#203e4b" stroke-width="12"><circle cx="86" cy="121" r="37"/><circle cx="293" cy="121" r="37"/></g><path d="M86 121L163 123L226 58L143 72Z M293 121L246 35H220" fill="none" stroke="#456475" stroke-width="9" stroke-linejoin="round"/><path d="M127 74L219 62L199 111L169 133L137 118Z" fill="#163749"/><path d="M61 60L154 67Q195 18 240 56L224 77L169 80L123 93L87 77Z" fill="#00a67e"/><path d="M58 54L152 63L144 74L69 67Z" fill="#19354b"/><circle cx="259" cy="56" r="12" fill="#ffe298" stroke="#2a4b53" stroke-width="5"/><path d="M68 133H161" stroke="#72999f" stroke-width="13" stroke-linecap="round"/><circle cx="176" cy="105" r="16" fill="#608893"/></svg>';
+const money=x=>'₹'+x.toLocaleString('en-IN',{maximumFractionDigits:2}),esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'),key='pmx.goals.demo3';
+let state=null,page='',online=false,draft=null,active=false,step=0,remember=false,alerts=true;
+const blank=()=>({who:'Aarav',bank:150000,wallet:0,goal:null,history:[],alerts:true,version:3});
+function store(){if(!remember)return;try{localStorage.setItem(key,JSON.stringify(state))}catch{remember=false;info('Storage unavailable','The simulation stays in this tab only.')}}
+function get(){try{return JSON.parse(localStorage.getItem(key))}catch{return null}}
+function wipe(){try{localStorage.removeItem(key)}catch{}remember=false}
+function closePop(){$('popup').close()}
+function info(title,body){$('paper').innerHTML='<h2>'+title+'</h2>'+body;if(!$('popup').open)$('popup').showModal()}
+const pages={
+'Terms':'This independent educational simulation is intended for PMx 2027 evaluation. Groww has not endorsed it. All identities, balances and settlements are fictional. No financial contract, brokerage relationship or ownership results. Do not enter real identifiers or use the illustrations to place trades. Data may be delayed or incomplete. You can leave or erase the demo at any time.',
+'Privacy':'The demo does not request passwords, PAN, Aadhaar, card data, camera, location or bank credentials. Use fictional inputs. Goal and ledger data stay in browser memory unless you enable local saving. Optional public NAV refresh requests only two fixed scheme identifiers from MFapi. The provider may see ordinary network metadata such as your IP. External reference links have their own policies. No analytics or advertising scripts.',
+'Cookies':'No cookies, trackers or advertising pixels are set by this demo. Optional local storage keeps one fictional profile, consent record, saved goal and ledger in this browser until deleted. Anyone using this browser can reopen it. Turn off saving in Permissions or choose Erase demo. Closing the tab removes unsaved session data.',
+'Risk disclosure':'Returns can be negative. Historical ranges are illustrative and overlapping. The calculator excludes taxes, loads, fees and delays. Cash-out in the demo is immediate and does not represent real settlement times. The simulation has no connection to a broker or merchant.',
+'Help':'Start with a fictional profile, verify the sample identity and link the demo bank. Add funds, open Goals and review a route. Fund it from the wallet in Portfolio. Release part or all of a goal before withdrawing. Cash out sends virtual cash to the same demo bank. For fresh public NAVs, approve a one-time refresh in Goals. Use Erase demo to restart.',
+'Accessibility':'Keyboard navigation and visible focus indicators are supported. Press Escape to dismiss dialogs. The numeric cards summarise the chart. Device reduced-motion preferences disable page entry animation. This prototype has not received an independent accessibility audit.'};
+function policy(i){let k=Object.keys(pages)[i];info(k,'<p>'+pages[k]+'</p>')}
+$('links').innerHTML=Object.keys(pages).map((k,i)=>'<button class=link onclick="policy('+i+')">'+k+'</button>').join('')+'<button class=link onclick="erase()">Erase demo</button>';
+function ask(a,b,fn){$('action').textContent=a;$('detail').textContent=b;$('confirm').onclick=()=>{$('consent').close();fn()};$('consent').showModal()}
+function erase(){ask('Erase demo?','This removes all local demo balances, plans and preferences.',()=>{wipe();location.reload()})}
+function btn(x,y,c=''){return '<button class="'+c+'" onclick="go(\''+y+'\')">'+x+'</button>'}
+function metric(k,v){return '<article><small>'+k+'</small><strong>'+v+'</strong></article>'}
+function check(id,label,yes=false){return '<label class=check><input type=checkbox id="'+id+'" '+(yes?'checked':'')+'><span>'+label+'</span></label>'}
+const menu=['Overview','Goals','Portfolio','Add funds','Cash out','Activity','Permissions'];
+function go(k){
+ if(!active&&menu.includes(k))k='Welcome';page=k;let html='',s=state,g=s?.goal;
+ $('frame').className=active?'':'solo';$('side').innerHTML=active?menu.map(m=>btn(m,m,k===m?'on':'')).join(''):'';
+ $('profile').innerHTML=active?'<span class=tag>'+esc(s.who)+' • Virtual</span> <button class=link onclick="leave()">Exit</button>':'<button class=alt onclick="policy(4)">Demo guide</button>';
+ $('planner').hidden=k!=='Goals';
+ if(k==='Welcome')html='<div class=hero><div><small>INDIA / FIRST SALARY LAB</small><div class=huge>Can I afford<br>my bike by<br>next March?</div><p>Choose a purchase, test a setback and follow your money all the way to a simulated withdrawal.</p>'+btn('Create demo account →','Start')+(get()||state?' <button onclick="resume()">Resume demo</button>':'')+'<p style="font-size:13px">No real Groww account or bank details required.</p></div><div class=plate>'+bike+'<div class=row><h2>Aarav’s first bike</h2><span class=tag>24 months</span></div><small>STARTING SAVINGS / PROJECTED PRICE</small><h2>₹40,000 / ₹1,32,300</h2><div class=meter><i style="width:30.23%"></i></div>30.2% saved · ₹3,000 monthly budget</div></div><div class=three style="margin-top:20px">'+metric('01 / SET UP','Fictional identity')+metric('02 / PLAN','Test the shortfall')+metric('03 / SETTLE','Cash out safely')+'</div>';
+ if(k==='Start')html='<section class=narrow><small>01 / 03 • DEMO PROFILE</small><h2>Create your practice account</h2><label>Choose a fictional profile<select id=who><option>Aarav</option><option>Riya</option><option>Guest</option></select></label><p>Single-profile sandbox. Creating a new account replaces a previous demo only after the last step.</p>'+check('terms','I accept the <button class=link onclick="policy(0)">demo terms</button> and understand the <button class=link onclick="policy(1)">privacy notice</button> and fictional balances.')+check('persist','Remember this demo on this device (optional).')+check('alerts','Show simulated reminders inside this tab (optional).',true)+'<p class=err id=err></p><button onclick="start()">Continue</button>'+btn('Cancel','Welcome','alt')+'</section>';
+ if(k==='Verify')html='<section class=narrow><small>02 / 03 • MOCK VERIFICATION</small><h2>Review sample identity</h2><article>'+sTemp.who+' · Adult demo profile<br>Identity reference DEMO-0007<br>Verification source • fictional test fixture</article><p>No identity document or real verification required.</p><button onclick="go(\'Link\')">Verify sample identity</button>'+btn('Back','Start','alt')+'</section>';
+ if(k==='Link')html='<section class=narrow><small>03 / 03 • SAMPLE IDENTITY VERIFIED</small><h2>Connect the fictional bank</h2><article>Demo Bank • 0042<strong>₹1,50,000</strong>Practice balance only. No real bank access.</article><p>The simulator can move virtual funds only after each confirmation.</p><button onclick="finish()">Link demo bank & create</button>'+btn('Cancel','Welcome','alt')+'</section>';
+ if(active){
+ let invested=g?sum(g.parts):0;
+ if(k==='Overview'||k==='Portfolio'){
+ html='<div class=row><h2>'+k+'</h2><span class=tag>Demo Bank • 0042 linked</span></div><div class=three>'+metric('VIRTUAL BANK',money(s.bank))+metric('AVAILABLE WALLET',money(s.wallet))+metric('GOAL BALANCE',money(invested))+'</div><div class=row><div>'+btn('Add funds','Add funds')+btn('Cash out','Cash out','alt')+'</div>'+btn('Open goal planner →','Goals','alt')+'</div>';
+ if(!g)html+='<section class=grid><div>'+bike+'</div><div><small>FIRST GOAL</small><h2>Try the bike challenge</h2><p>Move ₹40,000 into the wallet, compare routes in Goals and save a simulation. You can also start with a different goal.</p>'+btn('Compare plans','Goals')+'</div></section>';
+ else html+='<section><small>YOUR GOAL • '+g.n+' MONTHS</small><h2>'+esc(g.name)+'</h2><div class=row><h2>'+money(invested)+' / '+money(g.t)+'</h2><span class=tag>'+pc(invested/g.t)+' funded</span></div><div class=meter><i style="width:'+Math.min(100,100*invested/g.t)+'%"></i></div><div class=three>'+g.parts.map((x,i)=>metric(['SAVINGS','DEBT','EQUITY'][i],money(x))).join('')+'</div><p>Starting allocation '+money(g.save)+' · monthly plan '+money(g.pay)+' · contributions are manual.</p>'+(s.alerts?'<aside>'+(invested>=g.t?'Target covered. Check final price before release.':'Still required '+money(g.t-invested)+'. Check affordability before contributing.')+'</aside>':'')+btn('Fund goal','Fund')+btn('Release to wallet','Release','alt')+'<button class=alt onclick="reprice()">Update price</button></section>';
+ html+=historyView(3)
+ }
+ if(['Add funds','Cash out','Fund','Release'].includes(k)){
+ let a=k==='Add funds',w=k==='Cash out',f=k==='Fund',limit=a?s.bank:w||f?s.wallet:invested;
+ html='<section class=narrow><small>VIRTUAL TRANSFER</small><h2>'+k+'</h2><p>'+ (a?'Demo Bank 0042 → Wallet':w?'Wallet → Demo Bank 0042':f?'Wallet → Goal • '+split(1,g.d,g.e).map(pc).join(' / ')+' cash, debt, equity':'Goal → Wallet • proportional release')+'</p><label>Amount ₹<input type=number min=1 step=1 id=amount value="'+Math.min(limit,a?40000:f?invested?g.pay:g.save:limit)+'"></label><p>Available '+money(limit)+' · whole rupees only</p><p class=err id=err></p><button onclick="transfer()">Review transfer</button>'+btn('Cancel','Overview','alt')+'</section>'
+ }
+ if(k==='Activity')html=historyView(10000);
+ if(k==='Permissions')html='<section class=narrow><h2>Permissions & privacy</h2><p>Demo profile '+esc(s.who)+' · terms v1 accepted '+esc(s.created)+'</p>'+check('persist','Save this fictional profile and activity in this browser.',remember)+check('alerts','In-app goal reminders. No device notifications.',s.alerts)+'<p>External NAV refresh asks each time. No marketing, device permissions, cookies or background account access.</p><button onclick="prefs()">Apply settings</button><button class=alt onclick="erase()">Erase demo</button></section>';
+ }
+ $('content').innerHTML=html;if(k==='Goals')render();window.scrollTo(0,0)
+}
+let sTemp,choice;
+function start(){if(!$('terms').checked){$('err').textContent='Accept the demo terms to continue.';return}
+ sTemp={...blank(),who:$('who').value,alerts:$('alerts').checked,local:$('persist').checked};go('Verify')}
+function finish(){wipe();state=sTemp;remember=state.local;state.created=new Date().toLocaleString('en-IN');active=true;record('Demo profile created • terms v1 • sample identity verified • Demo Bank linked');$('reset').click();go('Overview')}
+function resume(){state=state||get();if(!state||state.version!==3)return erase();remember=state.local;active=true;go('Overview')}
+function leave(){active=false;$('reset').click();$('log').textContent='';saved='';pending='';go('Welcome')}
+function prefs(){state.alerts=$('alerts').checked;state.local=$('persist').checked;if(!state.local)wipe();else remember=true;record('Permissions updated');go('Overview')}
+function record(txt){state.history.unshift({id:state.history.length+1,txt,date:new Date().toLocaleString('en-IN')});store()}
+function historyView(n){return '<section><h2>Activity</h2>'+state.history.slice(0,n).map(h=>'<div class=row><div><small>SIM-'+Number(h.id)+' · '+esc(h.date)+'</small><br>'+esc(h.txt)+'</div><span class=tag>Simulated</span></div><hr>').join('')+'</section>'}
+function allocate(v,d,e){let debt=Math.floor(v*d*100+.00001)/100,equity=Math.floor(v*e*100+.00001)/100;return [+(v-debt-equity).toFixed(2),debt,equity]}
+function transfer(){
+ let x=val('amount'),s=state,g=s.goal,v=g?Math.round(sum(g.parts)):0,a=page==='Add funds',w=page==='Cash out',f=page==='Fund',max=a?s.bank:w||f?s.wallet:v;
+ if(!Number.isSafeInteger(x)||x<=0||x>max){$('err').textContent='Enter a positive whole amount within the available balance.';return}
+ let text=page+' · '+money(x)+' · '+(a?'Demo Bank → wallet':w?'wallet → Demo Bank 0042':f?'wallet → '+g.name:g.name+' → wallet');
+ let next=a||w?null:allocate(f?v+x:v-x,g.d,g.e);
+ if(next)text+=' · resulting cash / debt / equity '+next.map(money).join(' / ');
+ ask('Review '+page.toLowerCase(),text,()=>{
+ if(a||w)s.bank+=a?-x:x;else g.parts=next;
+ s.wallet+=a||page==='Release'?x:-x;record(text);go('Activity');info('Simulation complete','<p>'+esc(text)+'</p><p>Receipt SIM-'+s.history.length+' · wallet '+money(s.wallet)+' · demo bank '+money(s.bank)+'</p>')})
+}
+function reprice(){info('New purchase estimate','<label>Revised final price ₹<input type=number id=revision min=1 max=100000000></label><p id=change></p><button onclick="priceReview()">Review change</button>')}
+function priceReview(){let v=val('revision'),g=state.goal;if(!Number.isSafeInteger(v)||v<1||v>1e8){$('change').textContent='Enter a valid whole price.';return}
+closePop();let text='Target '+money(g.t)+' → '+money(v)+'. Without growth, covering the remaining gap over '+g.n+' months requires '+money(Math.max(0,Math.ceil((v-sum(g.parts))/g.n)))+' monthly. The existing budget stays unchanged.';
+ask('Update target only?',text,()=>{g.t=v;record(text);go('Portfolio')})}
+$('yes').onclick=()=>{
+ $('modal').close();if(!active||!choice)return;
+ if(state.goal&&sum(state.goal.parts)>0)return info('Existing funds protected','Release the current goal to your wallet before replacing it.');
+ state.goal=choice;saved=pending;record('Plan saved • '+saved);go('Portfolio')
+}
+$('refresh').onclick=()=>ask('Allow one NAV refresh?','Retrieve two public fund histories through MFapi. Only scheme codes are requested. No profile, goal or ledger is sent. Network metadata may be visible.',refresh);
+$('feed').textContent='Bundled daily snapshot. Refresh is optional.';
+go('Welcome')
