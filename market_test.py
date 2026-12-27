@@ -9,6 +9,6 @@ with sync_playwright() as w:
  t.click('#search');t.fill('#find','Infosys');t.click('#matches .stockline');c('Buy');c('Confirm simulation');assert t.evaluate('state.wallet===38482')
  t.click('#content .stockline');c('Sell');c('Confirm simulation');assert t.evaluate('state.wallet===40000')
  c('Mutual Funds');t.click('#content .stockline');c('Add to watchlist');c('Close');c('Watchlist');assert t.evaluate('watch().includes(8)')
- t.click('#primary button:nth-child(3)');t.fill('#product','https://example.org/product/electric-scooter-green');t.press('#product','Tab');assert t.input_value('#name1')=='electric scooter green'
+ t.click('#primary button:nth-child(3)');t.click('#productFold summary');t.fill('#product','https://example.org/product/electric-scooter-green');t.press('#product','Tab');assert t.input_value('#name1')=='electric scooter green'
  c('Scooter example');t.fill('#save','40000');t.press('#save','Tab');t.locator('[data-i]').last.click();t.click('#yes');c('Fund goal');c('Review transfer');c('Confirm simulation');c('Close');c('Portfolio');c('Simulate market move');t.select_option('#stress',index=2);c('Review impact');c('Confirm simulation');assert t.evaluate('sum(state.goal.parts)<40000')
  print('holdings, watchlist, product and shock passed',errors);assert not errors

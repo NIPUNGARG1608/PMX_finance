@@ -13,7 +13,7 @@ function seriesSvg(arrays,labels,id){
  return svg+'<text fill="#c0d6de" x="20" y="208" font-size="16">'+labels[0]+'</text><text fill="#c0d6de" text-anchor="end" x="720" y="208" font-size="16">'+labels[1]+'</text></svg>'
 }
 function cursor(id,N,fn){let svg=$(id);if(!svg)return;function point(i){$(id+'hair').setAttribute('d','M'+(20+700*i/(N-1))+' 20V182');fn(i)}
- svg.onpointermove=e=>{let p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;point(Math.max(0,Math.min(N-1,Math.round((p.matrixTransform(svg.getScreenCTM().inverse()).x-20)/700*(N-1)))))};
+ mobileChart(id,N,point);svg.onpointermove=e=>{let p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;point(Math.max(0,Math.min(N-1,Math.round((p.matrixTransform(svg.getScreenCTM().inverse()).x-20)/700*(N-1)))))};
  svg.onpointerleave=()=>point(N-1);point(N-1)}
 function leadChart(){
  let i=chartIndex,A=assets[i],actual=i===8||i===9,ar=actual?snapshot[i-8].data.slice(0,screenRange).reverse().map(r=>+r.nav):tracks[i].slice(-screenRange);
@@ -24,7 +24,7 @@ function leadChart(){
 }
 function graphGoal(p,a,costs,routes){
  let g=state?.goal,goal=$('goalHead');if(!goal)return;
- goal.innerHTML='<div class=scope><div class=row><div><small>GOALS / '+p.n+' MONTHS</small><h2>'+esc($('name1').value)+'</h2></div><div><small>PROJECTED PRICE</small><h2>'+rsf(a[0].t)+'</h2></div></div><div class=note id=readGoal></div>'+seriesSvg([a[0].path,costs,a[2].path],['Today','Month '+p.n],'fundChart')+'<div class="smallrow note"><span style="color:#57e8bd">● Savings</span><span style="color:#a5b6ff">● Purchase cost</span><span style="color:#ffd082">● Debt benchmark</span></div></div><div class=panel><span class=pill>Plan conditions</span><div class=rule><b>'+rsf(p.pay)+' / month</b>Contribution limit</div><div class=rule><b>'+(!p.reserve?'Reserve missing':!p.stable?'Income unconfirmed':p.loss<=0?'No loss budget':p.n<=6?'Final six months':p.flex&&p.n>24?'Flexible timeline':'Equity excluded')+'</b>'+routes.length+' distinct route(s)</div><div class=rule><b>'+rsf(a[0].gap)+' shortfall</b>Savings at deadline</div><button class=alt onclick="$(\'routes\').scrollIntoView({block:\'center\'})">See mind maps ↓</button></div>';
+ goal.innerHTML='<div class=scope><div class=row><div><small>GOALS / '+p.n+' MONTHS</small><h2>'+esc($('name1').value)+'</h2></div><div><small>PROJECTED PRICE</small><h2>'+rsf(a[0].t)+'</h2></div></div><div class=note id=readGoal></div>'+seriesSvg([a[0].path,costs,a[2].path],['Today','Month '+p.n],'fundChart')+'<div class="smallrow note"><span style="color:#57e8bd">● Savings</span><span style="color:#a5b6ff">● Purchase cost</span><span style="color:#ffd082">● Debt benchmark</span></div></div><div class=panel><span class=pill>Plan conditions</span><div class=rule><b>'+rsf(p.pay)+' / month</b>Contribution limit</div><div class=rule><b>'+(!p.reserve?'Reserve missing':!p.stable?'Income unconfirmed':p.loss<=0?'No loss budget':p.n<=6?'Final six months':p.flex&&p.n>24?'Flexible timeline':'Equity excluded')+'</b>'+routes.length+' eligible route(s)</div><div class=rule><b>'+rsf(a[0].gap)+' shortfall</b>Savings at deadline</div><button class=alt onclick="$(\'routes\').scrollIntoView({block:\'center\'})">See mind maps ↓</button></div>';
  cursor('fundChart',p.n+1,i=>$('readGoal').textContent='M'+i+' · Savings '+rsf(a[0].path[i])+' · Price '+rsf(costs[i])+' · Debt '+rsf(a[2].path[i]));
  document.querySelectorAll('#routes article').forEach((card,i)=>{
  let r=routes[i],w=[1-r.d-r.e,r.d,r.e],svg=card.querySelector('svg');svg.querySelectorAll('text').forEach(e=>e.remove());svg.setAttribute('viewBox','0 0 270 40');
@@ -40,7 +40,7 @@ function linkStock(i){
 function positionSummary(){return '<section><div class=row><h2>Paper portfolio</h2><button class=alt onclick="go(\'Watchlist\')">Watchlist</button></div><div class=three>'+metric('MARKET VALUE','<span id=mv></span>')+metric('UNREALISED P&L','<span id=upnl></span>')+metric('REALISED P&L',money(state.real||0))+'</div></section>'}
 function monitor(){
  if(!state?.goal)return '';
- return '<section class=scope><div class=row><div><small>SAVED GOAL • '+esc(state.goal.name)+'</small><h2 id=covered></h2></div><button onclick="go(\'Portfolio\')">Manage portfolio →</button></div><div class=meter><i id=progress></i></div><div id=alertGoal class=note></div></section>'}
+ return '<section class=scope><div class=row><div><small>SAVED GOAL • '+esc(state.goal.name)+'</small><h2 id=covered></h2></div><button onclick="go(\'Portfolio\')">Manage portfolio →</button></div><div class=meter><i id=progress></i></div><div id=alertGoal class=note></div>'+(page==='Goals'?'<p class=note>Planner below is a separate what-if comparison. It will not change this saved target.</p>':'')+'</section>'}
 function updateQuotes(){
  if($('mv')){$('mv').textContent=money(holdValue());$('upnl').textContent=money(pnl())}
  if($('covered')&&state?.goal){let v=markToMarket(),t=state.goal.t;$('covered').textContent=money(v)+' / '+money(t);$('progress').style.width=Math.min(100,100*v/t)+'%';$('alertGoal').textContent='Includes '+money(linkedValue())+' in linked holdings, counted once. '+(v>=t?'Target covered on paper. Review settlement and secure funds before purchase.':'Gap '+money(t-v)+' • '+money(Math.ceil((t-v)/state.goal.n))+'/month at zero growth over the full term.') }

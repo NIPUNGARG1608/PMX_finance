@@ -23,10 +23,10 @@ function metric(k,v){return '<article><small>'+k+'</small><strong>'+v+'</strong>
 function check(id,label,yes=false){return '<label class=check><input type=checkbox id="'+id+'" '+(yes?'checked':'')+'><span>'+label+'</span></label>'}
 const menu=['Overview','Goals','Portfolio','Add funds','Cash out','Activity','Permissions'];
 function go(k){
- if(!active&&menu.includes(k))k='Welcome';page=k;let html='',s=state,g=s?.goal;
+ if(!active&&menu.includes(k))k='Welcome';page=k;let html='',s=state,g=s?.goal;if(!['Verify','Link','Start'].includes(k)&&!active)draftPlan=null;
  $('frame').className=active?'':'solo';$('side').innerHTML=active?menu.map(m=>btn(m,m,k===m?'on':'')).join(''):'';
  $('profile').innerHTML=active?'<span class=tag>'+esc(s.who)+' • Virtual</span> <button class=link onclick="leave()">Exit</button>':'<button class=alt onclick="policy(4)">Demo guide</button>';
- $('planner').hidden=k!=='Goals';
+ document.body.classList.toggle('planning',k==='Goals'); $('planner').hidden=k!=='Goals';
  if(k==='Welcome')html='<div class=hero><div><small>INDIA / FIRST SALARY LAB</small><div class=huge>Can I afford<br>my bike by<br>next March?</div><p>Choose a purchase, test a setback and follow your money all the way to a simulated withdrawal.</p>'+btn('Create demo account →','Start')+(get()||state?' <button onclick="resume()">Resume demo</button>':'')+'<p style="font-size:13px">No real Groww account or bank details required.</p></div><div class=plate>'+bike+'<div class=row><h2>Aarav’s first bike</h2><span class=tag>24 months</span></div><small>STARTING SAVINGS / PROJECTED PRICE</small><h2>₹40,000 / ₹1,32,300</h2><div class=meter><i style="width:30.23%"></i></div>30.2% saved · ₹3,000 monthly budget</div></div><div class=three style="margin-top:20px">'+metric('01 / SET UP','Fictional identity')+metric('02 / PLAN','Test the shortfall')+metric('03 / SETTLE','Cash out safely')+'</div>';
  if(k==='Start')html='<section class=narrow><small>01 / 03 • DEMO PROFILE</small><h2>Create your practice account</h2><label>Choose a fictional profile<select id=who><option>Aarav</option><option>Riya</option><option>Guest</option></select></label><p>Single-profile sandbox. Creating a new account replaces a previous demo only after the last step.</p>'+check('terms','I accept the <button class=link onclick="policy(0)">demo terms</button> and understand the <button class=link onclick="policy(1)">privacy notice</button> and fictional balances.')+check('persist','Remember this demo on this device (optional).')+check('alerts','Show simulated reminders inside this tab (optional).',true)+'<p class=err id=err></p><button onclick="start()">Continue</button>'+btn('Cancel','Welcome','alt')+'</section>';
  if(k==='Verify')html='<section class=narrow><small>02 / 03 • MOCK VERIFICATION</small><h2>Review sample identity</h2><article>'+sTemp.who+' · Adult demo profile<br>Identity reference DEMO-0007<br>Verification source • fictional test fixture</article><p>No identity document or real verification required.</p><button onclick="go(\'Link\')">Verify sample identity</button>'+btn('Back','Start','alt')+'</section>';
@@ -36,7 +36,7 @@ function go(k){
  if(k==='Overview'||k==='Portfolio'){
  html='<div class=row><h2>'+k+'</h2><span class=tag>Demo Bank • 0042 linked</span></div><div class=three>'+metric('VIRTUAL BANK',money(s.bank))+metric('AVAILABLE WALLET',money(s.wallet))+metric('GOAL BALANCE',money(invested))+'</div><div class=row><div>'+btn('Add funds','Add funds')+btn('Cash out','Cash out','alt')+'</div>'+btn('Open goal planner →','Goals','alt')+'</div>';
  if(!g)html+='<section class=grid><div>'+bike+'</div><div><small>FIRST GOAL</small><h2>Try the bike challenge</h2><p>Move ₹40,000 into the wallet, compare routes in Goals and save a simulation. You can also start with a different goal.</p>'+btn('Compare plans','Goals')+'</div></section>';
- else html+='<section><small>YOUR GOAL • '+g.n+' MONTHS</small><h2>'+esc(g.name)+'</h2><div class=row><h2>'+money(invested)+' / '+money(g.t)+'</h2><span class=tag>'+pc(invested/g.t)+' funded</span></div><div class=meter><i style="width:'+Math.min(100,100*invested/g.t)+'%"></i></div><div class=three>'+g.parts.map((x,i)=>metric(['SAVINGS','DEBT','EQUITY'][i],money(x))).join('')+'</div><p>Starting allocation '+money(g.save)+' · monthly plan '+money(g.pay)+' · contributions are manual.</p>'+(s.alerts?'<aside>'+(invested>=g.t?'Target covered. Check final price before release.':'Still required '+money(g.t-invested)+'. Check affordability before contributing.')+'</aside>':'')+btn('Fund goal','Fund')+btn('Release to wallet','Release','alt')+'<button class=alt onclick="reprice()">Update price</button></section>';
+ else html+='<section><small>DIRECTLY FUNDED • '+g.n+' MONTHS</small><h2>'+esc(g.name)+'</h2><div class=row><h2>'+money(invested)+' / '+money(g.t)+'</h2><span class=tag>'+pc(invested/g.t)+' funded</span></div><div class=meter><i style="width:'+Math.min(100,100*invested/g.t)+'%"></i></div><div class=three>'+g.parts.map((x,i)=>metric(['SAVINGS','DEBT','EQUITY'][i],money(x))).join('')+'</div><p>Starting allocation '+money(g.save)+' · monthly plan '+money(g.pay)+' · contributions are manual.</p>'+(s.alerts?'<aside>'+(markToMarket()>=g.t?'Target covered on paper. Verify accessible cash.':'Still required including linked assets '+money(g.t-markToMarket())+'. Check affordability before contributing.')+'</aside>':'')+btn('Fund goal','Fund')+btn('Release to wallet','Release','alt')+'<button class=alt onclick="reprice()">Update price</button></section>';
  html+=historyView(3)
  }
  if(['Add funds','Cash out','Fund','Release'].includes(k)){
@@ -51,8 +51,8 @@ function go(k){
 let sTemp,choice;
 function start(){if(!$('terms').checked){$('err').textContent='Accept the demo terms to continue.';return}
  sTemp={...blank(),who:$('who').value,alerts:$('alerts').checked,local:$('persist').checked};go('Verify')}
-function finish(){wipe();state=sTemp;remember=state.local;state.created=new Date().toLocaleString('en-IN');active=true;record('Demo profile created • terms v1 • sample identity verified • Demo Bank linked');$('reset').click();go('Overview')}
-function resume(){state=state||get();if(!state||state.version!==3)return erase();remember=state.local;active=true;go('Overview')}
+function finish(){wipe();state=sTemp;remember=state.local;state.created=new Date().toLocaleString('en-IN');active=true;record('Demo profile created • terms v1 • sample identity verified • Demo Bank linked');finishReview()}
+function resume(){state=state||get();if(!state||state.version!==3)return erase();remember=state.local;active=true;restoreDraft();if(draftPlan)finishReview();else go('Overview')}
 function leave(){active=false;$('reset').click();$('log').textContent='';saved='';pending='';go('Welcome')}
 function prefs(){state.alerts=$('alerts').checked;state.local=$('persist').checked;if(!state.local)wipe();else remember=true;record('Permissions updated');go('Overview')}
 function record(txt){state.history.unshift({id:state.history.length+1,txt,date:new Date().toLocaleString('en-IN')});store()}
@@ -70,8 +70,8 @@ function transfer(){
 }
 function reprice(){info('New purchase estimate','<label>Revised final price ₹<input type=number id=revision min=1 max=100000000></label><p id=change></p><button onclick="priceReview()">Review change</button>')}
 function priceReview(){let v=val('revision'),g=state.goal;if(!Number.isSafeInteger(v)||v<1||v>1e8){$('change').textContent='Enter a valid whole price.';return}
-closePop();let text='Target '+money(g.t)+' → '+money(v)+'. Without growth, covering the remaining gap over '+g.n+' months requires '+money(Math.max(0,Math.ceil((v-sum(g.parts))/g.n)))+' monthly. The existing budget stays unchanged.';
-ask('Update target only?',text,()=>{g.t=v;record(text);go('Portfolio')})}
+closePop();let text='Target '+money(g.t)+' → '+money(v)+'. Without growth, covering the remaining gap over '+g.n+' months requires '+money(Math.max(0,Math.ceil((v-markToMarket())/g.n)))+' monthly. The existing budget stays unchanged.';
+ask('Update target only?',text,()=>{g.t=v;g.repriced=true;record(text);go('Portfolio')})}
 $('yes').onclick=()=>{
  $('modal').close();if(!active||!choice)return;
  if(state.goal&&sum(state.goal.parts)>0)return info('Existing funds protected','Release the current goal to your wallet before replacing it.');
