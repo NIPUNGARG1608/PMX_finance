@@ -2,7 +2,7 @@ $('illustration').innerHTML=bike;
 $('product').onchange=()=>{
  try{let u=new URL($('product').value);if(!['https:','http:'].includes(u.protocol))throw Error();
  let slug=decodeURIComponent(u.pathname).split('/').filter(x=>x.length>5).sort((a,b)=>b.length-a.length)[0];if(!slug)throw Error();
- $('name1').value=slug.replace(/[-_]+/g,' ').slice(0,50);$('hint').textContent='Suggested name from '+u.hostname+'. Confirm the variant and price manually. No retailer connection.';render()
+ $('name1').value=slug.replace(/[-_]+/g,' ').slice(0,50);$('hint').textContent='Suggested name from '+u.hostname+'. Confirm the variant and price manually. Choose Check retailer price to request an offer.';render()
  }catch{$('hint').textContent='No readable product title. Enter the goal manually.'}
 }
 $('pic').onchange=()=>{let f=$('pic').files[0];if(!f||!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>5000000){$('hint').textContent='Choose a JPG, PNG or WebP under 5 MB.';return}let im=new Image();im.id='photo';im.alt='Local goal preview';im.src=URL.createObjectURL(f);im.onload=()=>URL.revokeObjectURL(im.src);$('illustration').replaceChildren(im)}
