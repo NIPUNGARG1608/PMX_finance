@@ -44,7 +44,7 @@ function monitor(){
 function updateQuotes(){
  document.querySelectorAll('[data-index]').forEach(el=>el.textContent=assets[+el.dataset.index][2].toLocaleString('en-IN'));
  if($('mv')){$('mv').textContent=money(holdValue());$('upnl').textContent=money(pnl())}
- if($('covered')&&state?.goal){let v=markToMarket(),t=state.goal.t;$('covered').textContent=money(v)+' / '+money(t);$('progress').style.width=Math.min(100,100*v/t)+'%';$('alertGoal').textContent='Includes '+money(linkedValue())+' in linked holdings, counted once. '+(v>=t?'Target covered on paper. Review settlement and secure funds before purchase.':'Gap '+money(t-v)+' • '+money(Math.ceil((t-v)/state.goal.n))+'/month at zero growth over the full term.') }
+ if($('covered')&&state?.goal){let v=markToMarket(),t=state.goal.t;$('covered').textContent=money(v)+' / '+money(t);$('progress').style.width=Math.min(100,100*v/t)+'%';$('alertGoal').textContent='Includes '+money(linkedValue())+' in linked holdings, counted once. '+(gapNote(state.goal,t,v)) }
  document.querySelectorAll('[data-price]').forEach(el=>el.textContent=money(assets[+el.dataset.price][2]));
  document.querySelectorAll('[data-pct]').forEach(el=>el.innerHTML=change(+el.dataset.pct));
  if($('totalInvest'))$('totalInvest').textContent=money(holdValue()+(state?.goal?sum(state.goal.parts):0));
@@ -57,7 +57,7 @@ function tick(){
  updateQuotes();if(chartIndex>=10)leadChart()
 }
 function pulse(){$('pulse').hidden=false;
- $('pulse').innerHTML='<i class=dot></i><small id=feedNote></small><button class=alt onclick="ticking=!ticking;pulse();tick()">'+(ticking?'Pause':'Play')+' paper market</button><button class=alt onclick="feedDialog()">Market quotes ↗</button>';
+ $('pulse').innerHTML='<i class=dot></i><small id=feedNote></small><button class=alt onclick="ticking=!ticking;if(!ticking&&active)store();pulse();tick()">'+(ticking?'Pause':'Play')+' paper market</button><button class=alt onclick="feedDialog()">Market quotes ↗</button>';
  updateQuotes()
 }
 function feedDialog(){

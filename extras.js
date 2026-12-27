@@ -15,13 +15,13 @@ function repair(){
  $('repair').innerHTML='<aside><b>Cash route • '+(b.gap>.005?'Recovery options':'Target covered in this scenario')+'</b><p>'+(b.gap>.005?((b.extra?'If affordable, add '+rsf(b.extra)+' per remaining funded month, or ':'')+'find a purchase within '+rsf(b.v)+' at the deadline. No automatic change.'):'Check the final invoice and keep '+rsf(b.t)+' accessible. Estimated surplus '+rsf(b.v-b.t)+'.')+'</p></aside>'
 }
 function moveMarket(){
- let g=state.goal;if(!g.parts[2]&&!g.parts[1])return info('No market exposure','This goal holds only savings. An equity move does not change its value.');
+ let g=state.goal;if(!g.parts[2]&&!g.parts[1])return info('No market exposure','Direct funds are in savings. Any linked holdings remain exposed and are tracked separately.');
  info('Stress-test your goal','<p>Apply a fictional change to the current invested balance. Savings stay unchanged. Each confirmed change affects the demo ledger.</p><select id=stress><option value="-0.15">Equity −15%</option><option value="0.25">Equity +25%</option><option value="-0.05">Debt −5%</option><option value="0.03">Debt +3%</option></select><p><button onclick="impact()">Review impact</button></p>')
 }
 function impact(){
- let g=state.goal,j=$('stress').selectedIndex<2?2:1,r=val('stress'),delta=Math.round(g.parts[j]*r),newValue=Math.round(sum(g.parts))+delta;
- let text=(j===2?'Equity ':'Debt ')+pc(r)+' · change '+money(delta)+' · new total '+money(newValue)+' · remaining gap '+money(Math.max(0,g.t-newValue));
+ let g=state.goal,j=$('stress').selectedIndex<2?2:1,r=val('stress'),delta=roundCash(g.parts[j]*r),newValue=roundCash(markToMarket()+delta);
+ let text=(j===2?'Equity ':'Debt ')+pc(r)+' · change '+money(delta)+' · total including unchanged linked holdings '+money(newValue)+' · remaining gap '+money(Math.max(0,g.t-newValue));
  closePop();if(!delta)return info('Hold steady',text+'. No material exposure.');
- ask('Apply simulated return?',text,()=>{g.parts[j]+=delta;record(text);go('Portfolio')})
+ ask('Apply simulated return?',text,()=>{g.parts[j]=roundCash(g.parts[j]+delta);record(text);go('Portfolio')})
 }
 

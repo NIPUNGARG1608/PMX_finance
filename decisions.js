@@ -25,7 +25,7 @@ function interpret(){
  const result=classify($('concern').value),opt=Array.from($('shock').options).find(o=>o.value===result),note=$('suggestion');
  note.textContent=!opt?'No clear match. Choose one scenario below. No action taken.':opt.disabled?'This event falls after your deadline. Choose another scenario.':'Closest case example: '+opt.textContent+'. Uses preset amounts and dates, not figures from your text. ';
  if(opt&&!opt.disabled){
- let button=document.createElement('button');button.textContent='Preview this scenario';button.onclick=()=>{$('shock').value=result;render();note.textContent='Preview only. Your saved plan is unchanged.';jumpTo(scenarioBlock)};note.append(button)}
+ let button=document.createElement('button');button.textContent='Preview this scenario';button.onclick=()=>{if(opt.disabled){note.textContent='This event now falls after the deadline.';return}$('shock').value=result;render();note.textContent='Preview only. Your saved plan is unchanged.';jumpTo(scenarioBlock)};note.append(button)}
 }
 function recovery(p,a){
  const b=a[0],baseline=benchmark({...p,after:0,event:'base'},0),extra=b.extra,amount=extra===null?'No more payments':rsf(p.pay+extra),gap=Math.max(0,Math.ceil(b.t)-Math.floor(b.v));
@@ -48,7 +48,7 @@ function recovery(p,a){
  $('decisionStatus').textContent='Reviewed. Budget unchanged.';if(active)record('Scenario review • '+p.event+' • '+action)})
 }
 function protect(){
- const g=state.goal,total=Math.round(sum(g.parts));
+ const g=state.goal,total=roundCash(sum(g.parts));
  if(!g.d&&!g.e&&!g.parts[1]&&!g.parts[2])return info('Savings already selected','No change to the direct goal allocation. Linked holdings stay separate.');
  let original=g.parts.map(money).join(' / '),change='Current cash / debt / equity: '+original+'. New allocation: '+money(total)+' / ₹0 / ₹0. Future contributions: '+money(g.pay)+' entirely to savings. This reduces market exposure and may reduce growth. Linked holdings remain invested. No fees or settlement delays in this simulation.';
  ask('Move direct goal funds to savings?',change,()=>{g.parts=[total,0,0];g.d=g.e=0;record('Switch approved • '+change);go('Portfolio')})
